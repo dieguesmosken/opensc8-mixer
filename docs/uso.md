@@ -39,11 +39,13 @@ Ficam em `$XDG_CONFIG_HOME/opensc8-mixer/config.json`, campo `rules`. A primeira
 
 | Programa | Canal |
 |---|---|
+| discord (incl. PTB, Canary e Development), vesktop, webcord, legcord, armcord, dorion, goofcord, equibop, abaddon, dissent, ripcord | Chat |
 | steam, gamescope, wine, proton, *.exe | Game |
-| discord, vesktop, webcord | Chat |
 | spotify | Música |
 | firefox, chrome, chromium, brave | Navegador |
 | o resto | Sistema (sink padrão) |
+
+Configs antigas (versão 1) são migradas automaticamente na primeira abertura: as regras dos clientes de Discord sobem para o topo da lista e a config anterior fica guardada em `config.json.bak-v1` ao lado. Se você tiver uma regra própria mandando um desses apps para outro canal, ela é respeitada.
 
 Na janela, cada programa tocando aparece no seu canal. Clique nele para **Mover** (só agora) ou **Mover e lembrar** (cria uma regra).
 

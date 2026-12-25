@@ -36,12 +36,20 @@ DEFAULT_CHANNELS = [
 ]
 BUILTIN_IDS = [c["id"] for c in DEFAULT_CHANNELS]
 
-DEFAULT_RULES = [
+# Clientes de Discord (oficiais e alternativos) vão para o canal Chat.
+# A regra "discord" já cobre os oficiais (Discord, DiscordPTB, DiscordCanary
+# e DiscordDevelopment, inclusive .exe no Wine) porque o match é por trecho
+# do nome; os alternativos têm nome próprio e precisam de regra própria.
+CHAT_APP_MATCHES = [
+    "discord", "vesktop", "webcord", "legcord", "armcord", "dorion",
+    "goofcord", "equibop", "abaddon", "dissent", "ripcord",
+]
+
+DEFAULT_RULES = (
     # a ordem importa: a primeira regra que casar vence; apps de chat vêm
     # antes das regras genéricas de jogo (discord.exe é chat, não game)
-    {"match": "discord", "channel": "chat"},
-    {"match": "vesktop", "channel": "chat"},
-    {"match": "webcord", "channel": "chat"},
+    [{"match": m, "channel": "chat"} for m in CHAT_APP_MATCHES]
+    + [
     {"match": "steam", "channel": "game"},
     {"match": "gamescope", "channel": "game"},
     {"match": "wine", "channel": "game"},
@@ -52,10 +60,13 @@ DEFAULT_RULES = [
     {"match": "chrome", "channel": "navegador"},
     {"match": "chromium", "channel": "navegador"},
     {"match": "brave", "channel": "navegador"},
-]
+    ]
+)
+
+CONFIG_VERSION = 2
 
 DEFAULT_CONFIG = {
-    "version": 1,
+    "version": CONFIG_VERSION,
     "channels": [dict(c, fone=1.0, live=1.0, mute=False) for c in DEFAULT_CHANNELS],
     "rules": DEFAULT_RULES,
     "default_channel": "sistema",
@@ -88,6 +99,42 @@ def slugify(name):
     return s or "canal"
 
 
+def migrate(cfg):
+    """Migra configs antigas para a versão atual. Retorna True se mudou.
+
+    v1 -> v2: garante as regras dos clientes de Discord no topo (antes das
+    genéricas de jogo, para discord.exe cair em Chat), sem apagar nem
+    reordenar as demais regras. Se o usuário tiver regra própria mandando
+    um desses apps para outro canal, ela vence e fica onde está — a
+    migração não sobrescreve escolha explícita. Idempotente: rodar de
+    novo numa config já migrada não muda nada.
+    """
+    version = cfg.get("version")
+    if not isinstance(version, int) or isinstance(version, bool):
+        version = 1
+    if version >= CONFIG_VERSION:
+        return False
+    rules = cfg.get("rules") if isinstance(cfg.get("rules"), list) else []
+    chat_rules, rest, seen = [], [], set()
+    for r in rules:
+        m = str(r.get("match", "")).lower() if isinstance(r, dict) else ""
+        if m in CHAT_APP_MATCHES and r.get("channel") == "chat":
+            if m not in seen:
+                chat_rules.append({"match": m, "channel": "chat"})
+                seen.add(m)
+        else:
+            rest.append(r)
+            if m in CHAT_APP_MATCHES:
+                seen.add(m)  # regra do usuário para outro canal: respeitar
+    for m in CHAT_APP_MATCHES:
+        if m not in seen:
+            chat_rules.append({"match": m, "channel": "chat"})
+    chat_rules.sort(key=lambda r: CHAT_APP_MATCHES.index(r["match"]))
+    cfg["rules"] = chat_rules + rest
+    cfg["version"] = CONFIG_VERSION
+    return True
+
+
 def load():
     try:
         with open(CONFIG_PATH, encoding="utf-8") as f:
@@ -110,6 +157,16 @@ def load():
     cfg["rules"] = [r for r in cfg["rules"] if isinstance(r, dict)]
     if not isinstance(cfg.get("soundboard"), list):
         cfg["soundboard"] = []
+    if migrate(cfg):
+        # guarda a config antiga ao lado, para desfazer se algo estranhar
+        backup = CONFIG_PATH + ".bak-v1"
+        if not os.path.exists(backup):
+            try:
+                with open(CONFIG_PATH, "rb") as src, open(backup, "wb") as dst:
+                    dst.write(src.read())
+            except OSError:
+                pass
+        save(cfg)
     # completa chaves que faltarem (configs antigas)
     for k, v in DEFAULT_CONFIG.items():
         cfg.setdefault(k, copy.deepcopy(v))

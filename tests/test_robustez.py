@@ -83,3 +83,81 @@ class TestRegrasPadrao(unittest.TestCase):
     def test_jogo_exe_continua_game(self):
         self.assertEqual(self.canal("jogo.exe"), "game")
         self.assertEqual(self.canal("steam"), "game")
+
+
+class TestVariantesDiscord(unittest.TestCase):
+    def canal(self, binary):
+        cfg = C.copy.deepcopy(C.DEFAULT_CONFIG)
+        return C.channel_for_app(cfg, {"application.process.binary": binary})
+
+    def test_oficiais(self):
+        for nome in ("Discord", "DiscordPTB.exe", "DiscordCanary.exe",
+                     "DiscordDevelopment.exe", "discord-ptb"):
+            self.assertEqual(self.canal(nome), "chat", nome)
+
+    def test_alternativos(self):
+        for nome in ("vesktop", "webcord", "legcord", "armcord", "dorion",
+                     "goofcord", "equibop", "abaddon", "dissent", "ripcord"):
+            self.assertEqual(self.canal(nome), "chat", nome)
+            self.assertEqual(self.canal(nome + ".exe"), "chat", nome)
+
+
+class TestMigracaoConfig(unittest.TestCase):
+    def setUp(self):
+        self.td = tempfile.TemporaryDirectory()
+        self.old = (C.CONFIG_DIR, C.CONFIG_PATH)
+        C.CONFIG_DIR = self.td.name
+        C.CONFIG_PATH = os.path.join(self.td.name, "config.json")
+
+    def tearDown(self):
+        C.CONFIG_DIR, C.CONFIG_PATH = self.old
+        self.td.cleanup()
+
+    def load_obj(self, obj):
+        with open(C.CONFIG_PATH, "w", encoding="utf-8") as f:
+            C.json.dump(obj, f)
+        return C.load()
+
+    def test_config_antiga_ganha_regras_no_topo_com_backup(self):
+        cfg = self.load_obj({"version": 1, "rules": [
+            {"match": ".exe", "channel": "game"},
+            {"match": "discord", "channel": "chat"},
+            {"match": "meuapp", "channel": "musica"},
+        ]})
+        self.assertEqual(cfg["version"], C.CONFIG_VERSION)
+        self.assertEqual(
+            C.channel_for_app(cfg, {"application.process.binary": "discord.exe"}),
+            "chat")
+        self.assertEqual(
+            C.channel_for_app(cfg, {"application.process.binary": "legcord"}),
+            "chat")
+        # regra personalizada preservada
+        self.assertIn({"match": "meuapp", "channel": "musica"}, cfg["rules"])
+        self.assertTrue(os.path.exists(C.CONFIG_PATH + ".bak-v1"))
+        # salvo em disco e idempotente
+        de_novo = C.load()
+        self.assertEqual(de_novo["rules"], cfg["rules"])
+
+    def test_config_sem_versao_migra(self):
+        cfg = self.load_obj({"rules": [{"match": ".exe", "channel": "game"}]})
+        self.assertEqual(cfg["version"], C.CONFIG_VERSION)
+        self.assertEqual(cfg["rules"][0], {"match": "discord", "channel": "chat"})
+
+    def test_regra_do_usuario_vence(self):
+        cfg = self.load_obj({"version": 1, "rules": [
+            {"match": "discord", "channel": "game"},
+            {"match": ".exe", "channel": "game"},
+        ]})
+        self.assertEqual(
+            C.channel_for_app(cfg, {"application.process.binary": "discord.exe"}),
+            "game")
+        # as demais variantes entram normalmente
+        self.assertEqual(
+            C.channel_for_app(cfg, {"application.process.binary": "vesktop"}),
+            "chat")
+
+    def test_ja_migrada_nao_muda_nem_gera_backup(self):
+        regras = [{"match": ".exe", "channel": "game"}]
+        cfg = self.load_obj({"version": C.CONFIG_VERSION, "rules": regras})
+        self.assertEqual(cfg["rules"], regras)
+        self.assertFalse(os.path.exists(C.CONFIG_PATH + ".bak-v1"))
