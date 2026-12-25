@@ -6,6 +6,8 @@ import os
 import re
 import unicodedata
 
+from . import eq as _eq
+
 CONFIG_DIR = os.path.join(os.path.expanduser("~"), ".config", "opensc8-mixer")
 CONFIG_PATH = os.path.join(CONFIG_DIR, "config.json")
 
@@ -84,6 +86,9 @@ DEFAULT_CONFIG = {
     "sc8_game_pcm": 4096,
     # soundboard: [{"name": "Aplausos", "file": "/caminho/a.ogg", "volume": 0.8, "hotkey": "F1"}]
     "soundboard": [],
+    # EQ paramétrico (Fase 2): nasce desligado e sem interface ainda.
+    # Ligar à mão só cria os nós de efeito; ver docs/eq.md.
+    "eq": _eq.default_eq_config(),
 }
 
 
@@ -189,6 +194,16 @@ def load():
         ch.setdefault("live", 1.0)
         ch.setdefault("mute", False)
         ch.setdefault("output", SC8_GAME)
+    # seção eq (Fase 2) em configs antigas ou editadas à mão: completa o
+    # que faltar sem validar as bandas aqui (quem gera a config do PipeWire
+    # ignora um EQ inválido em vez de derrubar as fases 0/1).
+    if not isinstance(cfg.get("eq"), dict):
+        cfg["eq"] = _eq.default_eq_config()
+    cfg["eq"].setdefault("enabled", False)
+    if not isinstance(cfg["eq"].get("targets"), dict):
+        cfg["eq"]["targets"] = {}
+    for target, default in _eq.default_eq_config()["targets"].items():
+        cfg["eq"]["targets"].setdefault(target, default)
     return cfg
 
 

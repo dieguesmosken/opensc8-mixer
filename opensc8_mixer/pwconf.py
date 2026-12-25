@@ -4,6 +4,7 @@ import os
 import subprocess
 
 from . import config as C
+from . import eq as EQ
 
 PW_CONF_DIR = os.path.join(os.path.expanduser("~"), ".config", "pipewire", "pipewire.conf.d")
 PW_CONF_PATH = os.path.join(PW_CONF_DIR, "90-opensc8-mixer.conf")
@@ -105,6 +106,15 @@ def generate(cfg):
         opensc8.managed = true
       }
     }""" % _q(C.STREAM_SOURCE))
+
+    # EQ paramétrico (Fase 2): desligado por padrão, então a config das
+    # fases 0/1 sai idêntica. Ligado à mão, só cria os nós de efeito
+    # (opensc8_eq_*); o roteamento por dentro deles ainda não existe.
+    # Um EQ inválido é ignorado aqui para não derrubar o resto do áudio.
+    try:
+        mods.extend(EQ.generate_modules_from_config(cfg.get("eq")))
+    except EQ.EqError:
+        pass
 
     return ("# OpenSC8 Mixer - GERADO AUTOMATICAMENTE pelo app; não edite à mão.\n"
             "# Para desfazer: apague este arquivo e reinicie o PipeWire (ou rode rollback.sh).\n"

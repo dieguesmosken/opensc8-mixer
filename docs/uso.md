@@ -65,6 +65,12 @@ opensc8-mixer --apply      # regenera a config do PipeWire e reaplica volumes
 opensc8-mixer --router     # roteador (normalmente roda como serviço)
 ```
 
+## EQ (Fase 2, em construção)
+
+O núcleo do EQ paramétrico já existe, mas nasce **desligado**, ainda sem
+interface e sem o áudio passar por dentro dele. Detalhes, formato de
+preset e o que falta: [docs/eq.md](eq.md).
+
 ## Reconexão da SC8
 
 O roteador religa as saídas e o mic sozinho quando a SC8 é reconectada. Se uma das saídas da mesa ficar travada (acontece às vezes ao abrir as duas saídas juntas), ele reabre o dispositivo; se não resolver, reinicia o PipeWire (1–2 s sem áudio).
