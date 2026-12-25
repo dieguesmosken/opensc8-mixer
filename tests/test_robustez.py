@@ -95,6 +95,13 @@ class TestVariantesDiscord(unittest.TestCase):
                      "DiscordDevelopment.exe", "discord-ptb"):
             self.assertEqual(self.canal(nome), "chat", nome)
 
+    def test_phoenix_oficial(self):
+        for nome in ("discord-phoenix", "discord-phoenix.exe",
+                     "Discord Phoenix"):
+            self.assertEqual(self.canal(nome), "chat", nome)
+        # "phoenix" sozinho é genérico demais: não captura outros apps
+        self.assertNotEqual(self.canal("phoenix-wright.exe"), "chat")
+
     def test_alternativos(self):
         for nome in ("vesktop", "webcord", "legcord", "armcord", "dorion",
                      "goofcord", "equibop", "abaddon", "dissent", "ripcord"):
@@ -155,6 +162,17 @@ class TestMigracaoConfig(unittest.TestCase):
         self.assertEqual(
             C.channel_for_app(cfg, {"application.process.binary": "vesktop"}),
             "chat")
+
+    def test_config_v2_ganha_phoenix_com_backup_v2(self):
+        cfg = self.load_obj({"version": 2, "rules": [
+            {"match": "discord", "channel": "chat"},
+            {"match": ".exe", "channel": "game"},
+        ]})
+        self.assertEqual(cfg["version"], 3)
+        self.assertEqual(
+            C.channel_for_app(cfg, {"application.name": "Discord Phoenix"}),
+            "chat")
+        self.assertTrue(os.path.exists(C.CONFIG_PATH + ".bak-v2"))
 
     def test_ja_migrada_nao_muda_nem_gera_backup(self):
         regras = [{"match": ".exe", "channel": "game"}]

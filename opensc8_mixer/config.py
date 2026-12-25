@@ -40,8 +40,14 @@ BUILTIN_IDS = [c["id"] for c in DEFAULT_CHANNELS]
 # A regra "discord" já cobre os oficiais (Discord, DiscordPTB, DiscordCanary
 # e DiscordDevelopment, inclusive .exe no Wine) porque o match é por trecho
 # do nome; os alternativos têm nome próprio e precisam de regra própria.
+# Phoenix é o cliente oficial novo do Discord (em Rust): as regras são
+# "discord phoenix"/"discord-phoenix", e NÃO "phoenix" sozinho, para não
+# capturar outros programas com Phoenix no nome (jogos, navegadores etc.).
+# Se o processo aparecer só como "phoenix", o usuário pode adicionar a
+# regra manualmente na interface.
 CHAT_APP_MATCHES = [
-    "discord", "vesktop", "webcord", "legcord", "armcord", "dorion",
+    "discord", "discord phoenix", "discord-phoenix",
+    "vesktop", "webcord", "legcord", "armcord", "dorion",
     "goofcord", "equibop", "abaddon", "dissent", "ripcord",
 ]
 
@@ -63,7 +69,7 @@ DEFAULT_RULES = (
     ]
 )
 
-CONFIG_VERSION = 2
+CONFIG_VERSION = 3
 
 DEFAULT_CONFIG = {
     "version": CONFIG_VERSION,
@@ -102,7 +108,8 @@ def slugify(name):
 def migrate(cfg):
     """Migra configs antigas para a versão atual. Retorna True se mudou.
 
-    v1 -> v2: garante as regras dos clientes de Discord no topo (antes das
+    v1/v2 -> v3: garante as regras dos clientes de Discord (incl. Phoenix)
+    no topo (antes das
     genéricas de jogo, para discord.exe cair em Chat), sem apagar nem
     reordenar as demais regras. Se o usuário tiver regra própria mandando
     um desses apps para outro canal, ela vence e fica onde está — a
@@ -157,9 +164,12 @@ def load():
     cfg["rules"] = [r for r in cfg["rules"] if isinstance(r, dict)]
     if not isinstance(cfg.get("soundboard"), list):
         cfg["soundboard"] = []
+    old_version = cfg.get("version")
+    if not isinstance(old_version, int) or isinstance(old_version, bool):
+        old_version = 1
     if migrate(cfg):
         # guarda a config antiga ao lado, para desfazer se algo estranhar
-        backup = CONFIG_PATH + ".bak-v1"
+        backup = CONFIG_PATH + f".bak-v{old_version}"
         if not os.path.exists(backup):
             try:
                 with open(CONFIG_PATH, "rb") as src, open(backup, "wb") as dst:
