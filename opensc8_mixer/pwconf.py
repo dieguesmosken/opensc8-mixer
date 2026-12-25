@@ -10,7 +10,9 @@ PW_CONF_PATH = os.path.join(PW_CONF_DIR, "90-opensc8-mixer.conf")
 
 
 def _q(s):
-    return '"' + str(s).replace("\\", "\\\\").replace('"', '\\"') + '"'
+    s = str(s).replace("\\", "\\\\").replace('"', '\\"')
+    s = s.replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
+    return '"' + s + '"'
 
 
 def _null_sink(name, desc, positions="FL FR"):
