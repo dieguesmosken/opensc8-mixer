@@ -14,7 +14,7 @@ Em desenvolvimento. As fases 0 e 1 já funcionam e foram testadas no Pop!_OS com
 | --- | --- | --- |
 | 0 | As duas saídas da SC8 ("SC8 Chat" e "SC8 Game") visíveis e com volume certo | Pronta para testes |
 | 1 | Canais virtuais por programa, mix do fone, mix da live ("SC8 Stream"), app gráfico e soundboard | Pronta para testes |
-| 2 | EQ de até 10 pontos e redução de ruído no PC | Planejada |
+| 2 | EQ de até 10 pontos e redução de ruído no PC | Núcleo do EQ pronto e desligado por padrão, sem interface nem roteamento ainda ([docs/eq.md](docs/eq.md)); redução de ruído planejada |
 | 3 | Funções internas da mesa (presets de EQ, voice changer, surround, luzes) | Depende de engenharia reversa |
 
 ## Como funciona
@@ -58,6 +58,7 @@ No OBS, adicione uma fonte de captura de entrada de áudio e escolha **SC8 Strea
 ## Documentação
 
 - [Uso](docs/uso.md): instalação, canais, regras por programa, soundboard e OBS
+- [EQ paramétrico](docs/eq.md): núcleo da Fase 2, presets, formato JSON e o que falta
 - [Hardware da SC8](docs/hardware.md): descritores USB, interfaces e o que já se sabe do protocolo
 - [Como contribuir](CONTRIBUTING.md)
 - [Instruções para agentes de IA](AGENTS.md)

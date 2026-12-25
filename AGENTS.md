@@ -14,7 +14,7 @@ Detalhes do hardware: [docs/hardware.md](docs/hardware.md). Uso e arquitetura do
 
 ## Estrutura
 
-- `opensc8_mixer/`: pacote Python. `app.py` (interface), `router.py` (serviço que move streams e religa a SC8), `pwconf.py` (gera a config do PipeWire), `pw.py` (chamadas a `pw-*`/`wpctl`/`pactl`), `config.py`, `soundboard.py`
+- `opensc8_mixer/`: pacote Python. `app.py` (interface), `router.py` (serviço que move streams e religa a SC8), `pwconf.py` (gera a config do PipeWire), `pw.py` (chamadas a `pw-*`/`wpctl`/`pactl`), `config.py`, `soundboard.py`, `eq.py` (núcleo do EQ da Fase 2, desligado por padrão; ver `docs/eq.md`)
 - `data/`: `.desktop`, unidade systemd de usuário e regra do WirePlumber
 - `install.sh`, `uninstall.sh`, `rollback.sh`
 - `tests/`: testes de áudio e latência que precisam da SC8 conectada
