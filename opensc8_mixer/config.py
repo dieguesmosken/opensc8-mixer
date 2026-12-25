@@ -37,15 +37,16 @@ DEFAULT_CHANNELS = [
 BUILTIN_IDS = [c["id"] for c in DEFAULT_CHANNELS]
 
 DEFAULT_RULES = [
-    # a ordem importa: a primeira regra que casar vence
+    # a ordem importa: a primeira regra que casar vence; apps de chat vêm
+    # antes das regras genéricas de jogo (discord.exe é chat, não game)
+    {"match": "discord", "channel": "chat"},
+    {"match": "vesktop", "channel": "chat"},
+    {"match": "webcord", "channel": "chat"},
     {"match": "steam", "channel": "game"},
     {"match": "gamescope", "channel": "game"},
     {"match": "wine", "channel": "game"},
     {"match": "proton", "channel": "game"},
     {"match": ".exe", "channel": "game"},
-    {"match": "discord", "channel": "chat"},
-    {"match": "vesktop", "channel": "chat"},
-    {"match": "webcord", "channel": "chat"},
     {"match": "spotify", "channel": "musica"},
     {"match": "firefox", "channel": "navegador"},
     {"match": "chrome", "channel": "navegador"},
@@ -95,6 +96,20 @@ def load():
         cfg = copy.deepcopy(DEFAULT_CONFIG)
         save(cfg)
         return cfg
+    if not isinstance(cfg, dict):
+        cfg = copy.deepcopy(DEFAULT_CONFIG)
+        save(cfg)
+        return cfg
+    # tipos errados numa edição manual não podem derrubar o app/roteador
+    if not isinstance(cfg.get("channels"), list):
+        cfg["channels"] = copy.deepcopy(DEFAULT_CONFIG["channels"])
+    cfg["channels"] = [c for c in cfg["channels"]
+                       if isinstance(c, dict) and c.get("id")]
+    if not isinstance(cfg.get("rules"), list):
+        cfg["rules"] = copy.deepcopy(DEFAULT_RULES)
+    cfg["rules"] = [r for r in cfg["rules"] if isinstance(r, dict)]
+    if not isinstance(cfg.get("soundboard"), list):
+        cfg["soundboard"] = []
     # completa chaves que faltarem (configs antigas)
     for k, v in DEFAULT_CONFIG.items():
         cfg.setdefault(k, copy.deepcopy(v))

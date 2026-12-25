@@ -7,8 +7,26 @@
 import sys
 
 
+USO = """Uso: opensc8-mixer [opção]
+
+Sem opção, abre a janela do mixer.
+  --router    roda o roteador (serviço)
+  --play N    toca o pad N (número ou nome) da soundboard
+  --apply     regenera a config do PipeWire e reaplica volumes
+  --help      mostra esta ajuda
+"""
+
+
 def main():
     args = sys.argv[1:]
+    if args[:1] in (["--help"], ["-h"]):
+        print(USO)
+        return 0
+    if args[:1] and args[0].startswith("-") and args[0] not in (
+            "--router", "--play", "--apply"):
+        print("Opção desconhecida:", args[0], file=sys.stderr)
+        print(USO, file=sys.stderr)
+        return 2
     if args[:1] == ["--router"]:
         from . import router
         sys.argv = [sys.argv[0]] + args[1:]
