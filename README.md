@@ -60,6 +60,7 @@ No OBS, adicione uma fonte de captura de entrada de áudio e escolha **SC8 Strea
 - [Uso](docs/uso.md): instalação, canais, regras por programa, soundboard e OBS
 - [EQ paramétrico](docs/eq.md): núcleo da Fase 2, presets, formato JSON e o que falta
 - [Hardware da SC8](docs/hardware.md): descritores USB, interfaces e o que já se sabe do protocolo
+- [Diagnóstico e capturas](docs/diagnostico.md): o que coletar num bug, testes das fases 0 e 1 e captura do protocolo no Windows
 - [Como contribuir](CONTRIBUTING.md)
 - [Instruções para agentes de IA](AGENTS.md)
 
